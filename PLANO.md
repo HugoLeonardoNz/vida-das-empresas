@@ -14,16 +14,25 @@
 
 ## Método
 - Unidade: empresa (matriz). Sobrevivência por Kaplan-Meier em meses de idade; quem segue ativo entra como observação incompleta, não como sobrevivente eterno.
-- Três leituras da morte, sempre lado a lado: **cadastro** (data da baixa como está), **atividade** (baixa por omissão e inapta recuadas pelo tempo de omissão exigido) e **sem limpezas** (baixas em lote viram observação incompleta na data). A distância entre elas é a incerteza publicada.
-- Fotos mensais viram histórico (SCD2): mede reabertura e quanto tempo uma inapta leva até a baixa.
+- Três leituras da morte, sempre lado a lado: **cadastro** (data da baixa como está), **atividade** (baixa por omissão e inapta recuadas pelo tempo de omissão exigido) e **sem limpezas** (baixas por omissão viram observação incompleta). A última é um teto: quem some para de declarar porque morreu, então ela superestima a vida. A distância entre elas é a incerteza publicada.
+- O recuo da omissão não é fixo na conclusão: 24, 36 e 60 meses, porque o prazo legal mudou no tempo. Conferir na norma antes de publicar.
+- MEI separado das demais empresas, sempre. Vem do arquivo do Simples; a razão social nunca é lida, porque a do MEI traz nome e CPF.
+- Reabertura: vale a situação da última foto; o histórico mede quantas são.
+- Quatro fotos (dezembro de 2023 a 2026), não as 44: respondem o mesmo e cabem na conta grátis. Viram histórico (SCD2), que mede reabertura e quanto tempo uma inapta leva até a baixa.
 
 ## Arquitetura (Databricks Free Edition, serverless)
 bronze (Delta, só colunas permitidas) → prata (tipos, quarentena com motivo, SCD2 por MERGE idempotente) → ouro (tabela de vida agregada, célula com menos de 30 empresas suprimida) → JSON → painel em React.
 Unity Catalog com comentário e etiqueta por coluna. Databricks Asset Bundle versionado; CI roda Spark e Delta locais e valida.
 Limites aceitos: uso não comercial, 1 warehouse 2X-Small, 5 tarefas simultâneas, saída de internet restrita (arquivo sobe pela API para um Volume).
 
+## Voltar atrás
+Foto ruim: `RESTORE` da tabela Delta para a versão anterior à carga; a bronze troca só o mês. Painel: o JSON é versionado no git. Ambiente: `databricks bundle destroy`.
+
 ## Conferência
 Auditoria em DuckDB no PC, com a base inteira e SQL próprio, contra o ouro do Databricks. Testes em população simulada com sobrevivência conhecida.
 
 ## Pronto quando
 Base inteira rodada no Databricks, auditoria batendo, tempo e volume por etapa medidos, painel no site.
+
+## Revisão do plano (Neon, 26/12/2026)
+Entrou: menos fotos, MEI separado, teto declarado, recuo variável, volta atrás. Ficou de fora: fazer tudo em DuckDB. Seria mais barato e é o que a auditoria usa, mas o objetivo aqui também é mostrar Spark, Delta e governança em produção.

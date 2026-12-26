@@ -26,8 +26,8 @@ def test_recupera_a_sobrevivencia_conhecida_mesmo_com_empresas_ainda_vivas(spark
         ls.append(("1", "08", "01", ini, fim, "MG") if fim <= CORTE else ("1", "02", "00", ini, ini, "MG"))
     t = S.tabela_de_vida(S.desfecho(tabela(spark, ls), str(CORTE), "cadastro"), ["uf"])
     assert viva_em(t, 59) == pytest.approx(0.5, abs=0.015)
-    ingenua = sum(x[1] == "02" for x in ls) / len(ls)
-    assert abs(ingenua - 0.5) > 0.1  # contar as vivas de hoje erra
+    so_mortas = sorted((x[4] - x[3]).days / 365.25 for x in ls if x[1] == "08")
+    assert so_mortas[len(so_mortas) // 2] < 3.5  # olhar só quem já fechou diria "metade dura menos de 3,5 anos"; são 5
 
 
 def test_limpeza_em_lote_nao_vira_morte_naquele_dia(spark):
