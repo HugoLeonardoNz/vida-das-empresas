@@ -7,11 +7,15 @@ on:
       mes: {description: "Foto (AAAA-MM)", required: true, default: "2026-12"}
       corte: {description: "Data da foto (AAAA-MM-DD)", required: true, default: "2026-12-12"}
 
+      baixado: {description: "Execução que já baixou os arquivos (vazio baixa de novo)", required: false, default: ""}
+
 permissions:
   contents: read
+  actions: read
 
 jobs:
   baixar:
+    if: inputs.baixado == ''
     runs-on: ubuntu-24.04
     timeout-minutes: 180
     strategy:
@@ -36,6 +40,7 @@ jobs:
 
   spark:
     needs: baixar
+    if: ${{ !cancelled() && needs.baixar.result != 'failure' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 120
     steps:
@@ -45,6 +50,8 @@ jobs:
           pattern: csv-*
           path: csv
           merge-multiple: true
+          run-id: ${{ inputs.baixado || github.run_id }}
+          github-token: ${{ github.token }}
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"

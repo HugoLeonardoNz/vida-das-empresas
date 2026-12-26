@@ -49,7 +49,7 @@ def main(pasta: str, ouro: str) -> int:
     for x in pub["dias"][:5]:
         confere(f"baixas em {x['dia']}, motivo {x['motivo']}", x["count"], con.execute("SELECT count(*) FROM e WHERE sit = '08' AND desde = ? AND motivo = ?", [x["dia"], x["motivo"]]).fetchone()[0])
 
-    omissa = "motivo IN ('63', '66', '71', '73')"
+    omissa = "motivo IN ('63', '66', '67', '71', '73')"
     for leitura, recuo in (("cadastro", None), ("atividade", "lei"), ("atividade_60", 60), ("sem_limpezas", "lei")):
         meses = "CASE WHEN desde < DATE '2021-08-27' THEN 24 ELSE 3 END" if recuo == "lei" else str(recuo or 0)
         volta = f"greatest(ini, (desde - to_months({meses}))::DATE)"

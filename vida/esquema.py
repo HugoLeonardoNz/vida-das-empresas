@@ -4,7 +4,8 @@ FONTE = ("cnpj_basico cnpj_ordem cnpj_dv matriz nome_fantasia situacao data_situ
 # Só isto entra na bronze. Contato, endereço e nome fantasia ficam na fonte: não respondem à pergunta e identificam gente.
 PERMITIDAS = ["cnpj_basico", "cnpj_ordem", "matriz", "situacao", "data_situacao", "motivo", "data_inicio", "cnae", "uf", "municipio"]
 SITUACAO = {"01": "nula", "02": "ativa", "03": "suspensa", "04": "inapta", "08": "baixada"}
-OMISSAO = ["63", "66", "71", "73"]  # parou de declarar; a Receita é que encerrou
+# Parou de declarar; a Receita é que encerrou. O 67 ("registro cancelado") é quase todo de MEI e de um dia só, 01/02/2018.
+OMISSAO = ["63", "66", "67", "71", "73"]
 ATRIBUTOS = ["matriz", "situacao", "data_situacao", "motivo", "data_inicio", "cnae", "uf", "municipio"]
 
 EMPRESA = "cnpj_basico razao_social natureza qualificacao capital porte ente".split()
