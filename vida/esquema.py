@@ -6,3 +6,8 @@ PERMITIDAS = ["cnpj_basico", "cnpj_ordem", "matriz", "situacao", "data_situacao"
 SITUACAO = {"01": "nula", "02": "ativa", "03": "suspensa", "04": "inapta", "08": "baixada"}
 OMISSAO = ["63", "66", "71", "73"]  # parou de declarar; a Receita é que encerrou
 ATRIBUTOS = ["matriz", "situacao", "data_situacao", "motivo", "data_inicio", "cnae", "uf", "municipio"]
+
+EMPRESA = "cnpj_basico razao_social natureza qualificacao capital porte ente".split()
+EMPRESA_PERMITIDAS = ["cnpj_basico", "natureza", "porte"]
+SIMPLES = "cnpj_basico simples simples_de simples_ate mei mei_de mei_ate".split()
+SIMPLES_PERMITIDAS = ["cnpj_basico", "mei", "mei_de", "mei_ate"]
