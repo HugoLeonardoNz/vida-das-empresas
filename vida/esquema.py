@@ -1,0 +1,8 @@
+"""Contrato da fonte. A posição define a coluna: o arquivo da Receita não tem cabeçalho."""
+FONTE = ("cnpj_basico cnpj_ordem cnpj_dv matriz nome_fantasia situacao data_situacao motivo cidade_exterior pais data_inicio cnae cnae_secundario "
+         "tipo_logradouro logradouro numero complemento bairro cep uf municipio ddd1 telefone1 ddd2 telefone2 ddd_fax fax email situacao_especial data_situacao_especial").split()
+# Só isto entra na bronze. Contato, endereço e nome fantasia ficam na fonte: não respondem à pergunta e identificam gente.
+PERMITIDAS = ["cnpj_basico", "cnpj_ordem", "matriz", "situacao", "data_situacao", "motivo", "data_inicio", "cnae", "uf", "municipio"]
+SITUACAO = {"01": "nula", "02": "ativa", "03": "suspensa", "04": "inapta", "08": "baixada"}
+OMISSAO = ["63", "66", "71", "73"]  # parou de declarar; a Receita é que encerrou
+ATRIBUTOS = ["matriz", "situacao", "data_situacao", "motivo", "data_inicio", "cnae", "uf", "municipio"]
