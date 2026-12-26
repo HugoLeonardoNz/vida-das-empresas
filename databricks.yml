@@ -1,0 +1,29 @@
+# O mesmo código do pipeline, empacotado para o Databricks (Asset Bundle).
+#   databricks bundle validate && databricks bundle deploy && databricks bundle run vida
+bundle:
+  name: vida-das-empresas
+
+variables:
+  mes: {default: "2026-12", description: Foto da Receita}
+  corte: {default: "2026-12-12", description: Data da foto}
+  volume: {default: /Volumes/workspace/default/cnpj, description: Volume com os CSV já enxutos por vida/fonte.py}
+
+targets:
+  gratis:
+    mode: development
+    default: true
+
+resources:
+  jobs:
+    vida:
+      name: vida-das-empresas
+      max_concurrent_runs: 1
+      tasks:
+        - task_key: camadas
+          spark_python_task:
+            python_file: rodar.py
+            parameters: ["${var.mes}", "${var.corte}", "${var.volume}/${var.mes}", "${var.volume}/ouro.json"]
+          environment_key: padrao
+      environments:
+        - environment_key: padrao
+          spec: {client: "3"}
