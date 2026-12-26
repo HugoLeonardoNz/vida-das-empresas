@@ -1,0 +1,67 @@
+name: pipeline
+
+# A base inteira, com o mesmo código que vai para o Databricks. A Receita publica uma foto por mês.
+on:
+  workflow_dispatch:
+    inputs:
+      mes: {description: "Foto (AAAA-MM)", required: true, default: "2026-12"}
+      corte: {description: "Data da foto (AAAA-MM-DD)", required: true, default: "2026-12-12"}
+
+permissions:
+  contents: read
+
+jobs:
+  baixar:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    strategy:
+      max-parallel: 5
+      matrix:
+        arquivo: [Estabelecimentos0, Estabelecimentos1, Estabelecimentos2, Estabelecimentos3, Estabelecimentos4, Estabelecimentos5, Estabelecimentos6, Estabelecimentos7, Estabelecimentos8, Estabelecimentos9, "Empresas0 Empresas1 Empresas2 Empresas3 Empresas4", "Empresas5 Empresas6 Empresas7 Empresas8 Empresas9", Simples]
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          MES: ${{ inputs.mes }}
+          ARQUIVO: ${{ matrix.arquivo }}
+        run: |
+          python3 -m vida.fonte "$MES" csv $ARQUIVO
+          gzip -1 csv/*/*.csv
+          echo "NOME=${ARQUIVO// /-}" >> "$GITHUB_ENV"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: csv-${{ env.NOME }}
+          path: csv/*/*.gz
+          retention-days: 1
+          compression-level: 0
+
+  spark:
+    needs: baixar
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: csv-*
+          path: csv
+          merge-multiple: true
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - run: pip install -r requirements-dev.txt
+      - env:
+          MES: ${{ inputs.mes }}
+          CORTE: ${{ inputs.corte }}
+          VIDA_MEMORIA: ${{ github.event.repository.private && '5g' || '11g' }}
+        run: |
+          df -h / ; free -g
+          find csv -name '*.gz' -exec mv {} csv/ \;
+          python -m vida "$MES" "$CORTE" csv ouro.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ouro
+          path: ouro.json

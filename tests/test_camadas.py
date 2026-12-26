@@ -1,7 +1,10 @@
+import zipfile
+
 import pytest
 
 from vida import camadas as C
 from vida import esquema as E
+from vida import fonte
 
 
 def linha(basico="12345678", ordem="0001", **k):
@@ -12,8 +15,12 @@ def linha(basico="12345678", ordem="0001", **k):
 
 
 def foto(spark, pasta, mes, linhas):
-    p = pasta / f"{mes}.csv"
-    p.write_bytes("\r\n".join(linhas).encode("latin-1"))
+    """Passa pelo mesmo caminho da carga: zip em latin-1 → CSV enxuto → Spark."""
+    z, p = pasta / f"{mes}.zip", pasta / f"{mes}.csv"
+    with zipfile.ZipFile(z, "w") as f:
+        f.writestr("K.ESTABELE", "\r\n".join(linhas).encode("latin-1"))
+    assert fonte.enxugar(z, "Estabelecimentos1", p) == len(linhas)
+    assert "exemplo.test" not in p.read_text("utf-8") and "33334444" not in p.read_text("utf-8")
     return C.ler_fonte(spark, str(p), mes)
 
 
@@ -54,3 +61,18 @@ def test_historico_guarda_a_mudanca_e_e_idempotente(spark, tmp_path):
                  ("00000002", "2026-10"): ("02", None, True), ("00000003", "2026-11"): ("02", None, True)}
     with pytest.raises(ValueError):
         aplica("2026-10", nov)
+
+
+def test_linha_com_coluna_a_mais_para_a_carga(tmp_path):
+    with zipfile.ZipFile(tmp_path / "a.zip", "w") as f:
+        f.writestr("K", (linha() + ';"extra"').encode("latin-1"))
+    with pytest.raises(ValueError):
+        fonte.enxugar(tmp_path / "a.zip", "Estabelecimentos1", tmp_path / "a.csv")
+
+
+def test_so_empresa_conta_e_o_tipo_e_o_de_nascimento(spark, tmp_path):
+    boa, _ = C.tipar(foto(spark, tmp_path, "2026-12", [linha(f"0000000{i}") for i in range(1, 5)]))
+    cad = spark.createDataFrame([("00000001", "2135"), ("00000002", "2062"), ("00000003", "4090"), ("00000004", "2135")], "cnpj_basico string, natureza string")
+    mei = spark.createDataFrame([("00000001", "20200110"), ("00000004", "20230101"), ("00000002", "")], "cnpj_basico string, mei_de string")
+    d = {r.cnpj_basico: (r.tipo, r.ano, r.divisao) for r in C.empresas(boa, cad, mei).collect()}
+    assert d == {"00000001": ("mei", 2020, "47"), "00000002": ("demais", 2020, "47"), "00000004": ("demais", 2020, "47")}

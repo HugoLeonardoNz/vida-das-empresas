@@ -7,14 +7,20 @@ from pyspark.sql import functions as F
 from . import esquema as E
 
 MINIMO = 30
+LEI_90_DIAS = "2021-08-26"
 
 
-def desfecho(prata: DataFrame, corte: str, leitura: str, omissao_meses: int = 24) -> DataFrame:
-    """Uma linha por empresa: idade em meses e se morreu (1) ou só parou de ser observada (0)."""
+def desfecho(prata: DataFrame, corte: str, leitura: str, omissao_meses: int | None = None) -> DataFrame:
+    """Uma linha por empresa: idade em meses e se morreu (1) ou só parou de ser observada (0).
+
+    Sem `omissao_meses`, o recuo segue a lei da data: dois anos sem declarar até 26/08/2021 e 90 dias depois
+    (Lei 9.430/1996, art. 81, antes e depois da Lei 14.195/2021).
+    """
     if leitura not in ("cadastro", "atividade", "sem_limpezas"):
         raise ValueError(leitura)
     baixada, inapta, omissa = F.col("situacao") == "08", F.col("situacao") == "04", F.col("motivo").isin(*E.OMISSAO)
-    recuo = F.greatest("inicio", F.add_months("desde", -omissao_meses))
+    meses = F.lit(omissao_meses) if omissao_meses is not None else F.when(F.col("desde") <= F.lit(LEI_90_DIAS).cast("date"), 24).otherwise(3)
+    recuo = F.greatest("inicio", F.add_months("desde", -meses))
     fim = F.to_date(F.lit(corte))
     if leitura == "cadastro":
         morreu, quando = baixada, F.col("desde")

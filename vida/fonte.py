@@ -9,6 +9,7 @@ import io
 import os
 import sys
 import time
+import urllib.error
 import urllib.request
 import zipfile
 from base64 import b64encode
@@ -33,6 +34,14 @@ def baixar(mes: str, nome: str, destino: Path, tentativas: int = 6) -> None:
             with open(destino, "ab" if r.status == 206 else "wb") as f:
                 while b := r.read(1 << 20):
                     f.write(b)
+        except urllib.error.HTTPError as e:
+            if e.code == 416 and e.headers.get("Content-Range", "").endswith(f"/{tem}"):
+                return  # já estava inteiro
+            if e.code == 416:
+                destino.unlink()
+            print(f"{nome}: tentativa {t + 1}: {e}", flush=True)
+            time.sleep(5 * (t + 1))
+            continue
         except OSError as e:
             print(f"{nome}: tentativa {t + 1}: {e}", flush=True)
             time.sleep(5 * (t + 1))

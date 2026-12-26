@@ -45,6 +45,12 @@ def test_inapta_so_esta_viva_no_papel(spark):
     assert S.desfecho(tabela(spark, ls), str(CORTE), "atividade").first().idade == 48
 
 
+def test_recuo_segue_a_lei_da_data(spark):
+    ls = [("1", "04", "63", date(2015, 1, 1), d, "SP") for d in (date(2021, 8, 1), date(2022, 1, 1))]
+    assert sorted(r.idade for r in S.desfecho(tabela(spark, ls), str(CORTE), "atividade").collect()) == [55, 81]
+    assert sorted(r.idade for r in S.desfecho(tabela(spark, ls), str(CORTE), "atividade", 60).collect()) == [19, 24]
+
+
 def test_grupo_pequeno_nao_aparece_e_filial_nao_conta(spark):
     ls = [("1", "08", "01", date(2020, 1, 1), date(2021, 1, 1), "AC")] * 29 + [("2", "08", "01", date(2020, 1, 1), date(2021, 1, 1), "SP")] * 100
     assert S.tabela_de_vida(S.desfecho(tabela(spark, ls), str(CORTE), "cadastro"), ["uf"]).count() == 0
