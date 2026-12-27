@@ -31,7 +31,7 @@ def main(pasta: str, ouro: str) -> int:
     pub = json.loads(Path(ouro).read_text(encoding="utf-8"))
     corte = date.fromisoformat(pub["meta"]["corte"]).isoformat()
     (RAIZ / "data").mkdir(exist_ok=True)
-    con = duckdb.connect(config={"memory_limit": "6GB", "threads": 6, "temp_directory": str(RAIZ / "data" / "tmp"), "preserve_insertion_order": False})
+    con = duckdb.connect(config={"memory_limit": "3GB", "threads": 4, "temp_directory": str(RAIZ / "data" / "tmp"), "preserve_insertion_order": False})
     est, emp, sim = csv(pasta, "Estabelecimentos", "b o matriz sit dsit motivo dini cnae uf mun"), csv(pasta, "Empresas", "b nat porte"), csv(pasta, "Simples", "b mei de ate")
     # QUALIFY sem ORDER BY de propósito: a repetida é a mesma linha, tanto faz qual fica.
     con.execute(f"""CREATE TABLE e AS

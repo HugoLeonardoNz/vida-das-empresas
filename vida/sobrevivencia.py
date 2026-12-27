@@ -23,7 +23,7 @@ def desfecho(prata: DataFrame, corte: str, leitura: str, omissao_meses: int | No
     recuo = F.greatest("inicio", F.add_months("desde", -meses))
     fim = F.to_date(F.lit(corte))
     if leitura == "cadastro":
-        morreu, quando = baixada, F.col("desde")
+        morreu, quando = baixada, F.when(baixada, F.col("desde"))  # inapta segue aberta no papel até a foto
     elif leitura == "atividade":
         morreu, quando = baixada | inapta, F.when(inapta | omissa, recuo).otherwise(F.col("desde"))
     else:

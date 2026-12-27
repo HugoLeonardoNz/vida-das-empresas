@@ -41,7 +41,8 @@ def test_limpeza_em_lote_nao_vira_morte_naquele_dia(spark):
 
 def test_inapta_so_esta_viva_no_papel(spark):
     ls = [("1", "04", "63", date(2015, 1, 1), date(2021, 1, 1), "SP")]
-    assert S.desfecho(tabela(spark, ls), str(CORTE), "cadastro").first().morreu == 0
+    papel = S.desfecho(tabela(spark, ls), str(CORTE), "cadastro").first()
+    assert (papel.morreu, papel.idade) == (0, 143)  # até a foto, e não até virar inapta: a auditoria pegou esse erro
     assert S.desfecho(tabela(spark, ls), str(CORTE), "atividade").first().idade == 48
 
 
