@@ -10,7 +10,7 @@ Painel: **[hugonazario.com/empresas](https://hugonazario.com/empresas/)** · Aut
 
 | Vivas cinco anos depois de abrir (abertas desde 2010) | MEI | Demais empresas |
 |---|---:|---:|
-| Pelo cadastro: data da baixa como está | 56,5% | 78,7% |
+| Pelo cadastro: data da baixa como está | 58,2% | 79,0% |
 | **Pela atividade: quem parou de declarar deixa de contar quando parou** | **43,6%** | **71,2%** |
 | Pela atividade, supondo cinco anos de omissão | 41,9% | 66,4% |
 | Sem as limpezas: quem foi baixado por omissão sai da conta sem virar morte | 57,6% | 78,4% |
@@ -41,14 +41,14 @@ JSON ──► painel em React
 
 ## Onde roda
 
-A base inteira roda no GitHub Actions (`pipeline.yml`), em Spark local com 2 núcleos e 7 GB: bronze em 11 minutos, prata em 24, ouro em 6. Os arquivos são baixados em paralelo.
+A base inteira roda no GitHub Actions (`pipeline.yml`), em Spark local com 2 núcleos e 7 GB: bronze em 6 minutos, prata em 15, ouro em 4. Os arquivos são baixados em paralelo.
 
 `databricks.yml` empacota o mesmo código como Asset Bundle. **Ainda não foi implantado num workspace.**
 
 ## Conferência
 
 - **`tests/`**: 12 testes com Spark e Delta de verdade. Um deles simula 40 mil empresas com metade morrendo em cinco anos e exige que a conta encontre isso.
-- **`auditoria.py`**: refaz contagens e curvas em DuckDB, com SQL próprio, sem usar nada de `vida/` ([resultado](observabilidade/auditoria.json)).
+- **`auditoria.py`**: refaz contagens e curvas em DuckDB, com SQL próprio, sem usar nada de `vida/`. 110 de 110 conferências batem ([resultado](observabilidade/auditoria.json)).
 
 ## Limites
 
