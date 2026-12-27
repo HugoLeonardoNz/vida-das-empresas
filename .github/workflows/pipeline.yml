@@ -73,3 +73,19 @@ jobs:
         with:
           name: ouro
           path: ouro.json
+
+  # Repositório público: o arquivo por empresa não fica à disposição, só o resultado agregado.
+  limpar:
+    needs: spark
+    if: ${{ success() }}
+    runs-on: ubuntu-24.04
+    permissions:
+      actions: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          RUN: ${{ inputs.baixado || github.run_id }}
+        run: |
+          [[ "$RUN" =~ ^[0-9]+$ ]]
+          gh api --paginate "repos/$GITHUB_REPOSITORY/actions/runs/$RUN/artifacts" --jq '.artifacts[] | select(.name | startswith("csv-")) | .id' |
+            while read -r id; do gh api -X DELETE "repos/$GITHUB_REPOSITORY/actions/artifacts/$id"; done
